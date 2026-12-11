@@ -2308,6 +2308,28 @@ class PublishWithUsSubmissionAdmin(ProductivityAdminMixin, admin.ModelAdmin):
 
 
 class BannerAdminForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["image"].help_text = (
+            "The storefront now fits the complete image inside the banner. "
+            "No fixed upload dimensions are required."
+        )
+        crop_help = (
+            "Leave all four values at 0 to use the full uploaded image. "
+            "Set a crop box only when you want a custom crop for this screen size."
+        )
+        for field_name in (
+            "desktop_crop_x", "desktop_crop_y", "desktop_crop_width", "desktop_crop_height",
+            "mobile_crop_x", "mobile_crop_y", "mobile_crop_width", "mobile_crop_height",
+        ):
+            self.fields[field_name].help_text = crop_help
+        self.fields["mobile_height"].help_text = (
+            "Maximum banner image height on small mobile screens; the full image stays visible."
+        )
+        self.fields["tablet_height"].help_text = (
+            "Maximum banner image height on tablet screens; the full image stays visible."
+        )
+
     class Meta:
         model = Banner
         fields = "__all__"
@@ -2451,7 +2473,7 @@ class BannerAdmin(BulkImportAdminMixin, ProductivityAdminMixin, admin.ModelAdmin
     def preview(self, obj):
         if obj.image:
             return format_html(
-                '<img src="{}" style="height:48px;width:86px;object-fit:cover;border-radius:6px;border:1px solid #243149;" />',
+                '<img src="{}" style="height:48px;width:86px;object-fit:contain;background:#f2f4f7;border-radius:6px;border:1px solid #243149;" />',
                 obj.image.url,
             )
         return "?"
@@ -2464,8 +2486,8 @@ class BannerAdmin(BulkImportAdminMixin, ProductivityAdminMixin, admin.ModelAdmin
             """
             <div class="banner-crop-tool-wrap">
               <p class="help">
-                Select Desktop or Mobile mode, then drag on image to set crop box.
-                Values are saved in pixel coordinates.
+                The live banner fits the full image by default. Select Desktop or Mobile and drag only
+                if you want an intentional crop for that screen size. Values are saved in source-image pixels.
               </p>
               <div class="banner-crop-mode">
                 <button type="button" class="button" data-crop-mode="desktop">Desktop</button>
