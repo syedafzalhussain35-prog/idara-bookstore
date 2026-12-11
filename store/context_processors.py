@@ -5,7 +5,7 @@ from django.core.cache import cache
 from .coins import get_wallet
 
 
-NAV_CACHE_KEY = "cp:nav_categories:v1"
+NAV_CACHE_KEY = "cp:nav_categories:v2"
 SITE_SETTINGS_CACHE_KEY = "cp:site_settings:v1"
 CP_CACHE_TTL = int(getattr(settings, "CATEGORY_CACHE_TTL", 180))
 
@@ -38,6 +38,7 @@ def navbar_categories(request):
         nav_categories = list(
             Category.objects
             .only("name", "slug", "image")
+            .filter(is_active=True)
             .all()
             .order_by("name")
         )

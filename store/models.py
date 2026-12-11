@@ -28,6 +28,8 @@ class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(unique=True, blank=True, db_index=True)
     image = models.ImageField(upload_to='categories/', blank=True, null=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    unanikart_managed = models.BooleanField(default=False, db_index=True)
 
     class Meta:
         ordering = ['name']
@@ -66,12 +68,21 @@ class Book(models.Model):
     title = models.CharField(max_length=200, db_index=True)
     author = models.CharField(max_length=200, db_index=True)
     system_id = models.CharField(max_length=80, blank=True, null=True, unique=True, db_index=True)
+    unanikart_id = models.CharField(max_length=160, blank=True, null=True, unique=True, db_index=True)
     description = models.TextField(blank=True, null=True)
     isbn = models.CharField(max_length=20, blank=True)
     published_year = models.CharField(max_length=10, blank=True)
     binding = models.CharField(max_length=50, blank=True)
     pages = models.CharField(max_length=20, blank=True)
     weight = models.CharField(max_length=20, blank=True)
+    dimension = models.CharField(max_length=120, blank=True)
+    quantity_unit = models.CharField(max_length=30, blank=True)
+    publisher = models.CharField(max_length=200, blank=True)
+    edition = models.CharField(max_length=120, blank=True)
+    language = models.CharField(max_length=80, blank=True)
+    ncims_syllabus_book = models.BooleanField(default=False)
+    unanikart_cover_url = models.URLField(max_length=1000, blank=True)
+    unanikart_cover_urls = models.JSONField(default=list, blank=True)
     subjects = models.ManyToManyField("Subject", blank=True, related_name="books")
 
     price = models.DecimalField(
@@ -79,6 +90,7 @@ class Book(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(0)]
     )
+    unanikart_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
 
     mrp_price = models.DecimalField(
         max_digits=10,
@@ -217,6 +229,7 @@ class Subject(models.Model):
     slug = models.SlugField(unique=True, blank=True, db_index=True)
     icon = models.ImageField(upload_to='subjects/', blank=True, null=True)
     is_active = models.BooleanField(default=True)
+    unanikart_managed = models.BooleanField(default=False, db_index=True)
 
     class Meta:
         ordering = ['name']

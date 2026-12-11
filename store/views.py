@@ -408,7 +408,7 @@ def offers_view(request):
 # ==================================================
 
 def category_books(request, slug):
-    category = get_object_or_404(Category, slug=slug)
+    category = get_object_or_404(Category, slug=slug, is_active=True)
     books_qs = Book.objects.filter(is_active=True, category=category)
 
     query = request.GET.get('q', '').strip()
@@ -583,7 +583,7 @@ def search(request):
         'rating': rating,
         'in_stock': in_stock,
         'sort': sort,
-        'categories': Category.objects.order_by('name'),
+        'categories': Category.objects.filter(is_active=True).order_by('name'),
         'subjects': Subject.objects.filter(is_active=True).order_by('name'),
         'wishlist_ids': wishlist_ids,
         'has_filters': has_filters,

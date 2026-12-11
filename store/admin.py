@@ -566,20 +566,20 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
         "is_featured",
     )
 
-    readonly_fields = ("discount_display", "main_cover_preview")
+    readonly_fields = ("discount_display", "main_cover_preview", "unanikart_id")
     inlines = [BookImageInline]
 
     change_list_template = "admin/store/book/change_list.html"
 
     fieldsets = (
         ("Basic Information", {
-            "fields": ("system_id", "category", "subjects", "title", "author", "description")
+            "fields": ("system_id", "unanikart_id", "category", "subjects", "title", "author", "description")
         }),
         ("Specifications", {
-            "fields": ("isbn", "published_year", "binding", "pages", "weight")
+            "fields": ("isbn", "dimension", "quantity_unit", "publisher", "edition", "language", "ncims_syllabus_book", "published_year", "binding", "pages", "weight")
         }),
         ("Pricing", {
-            "fields": ("price", "mrp_price", "discount_display")
+            "fields": ("price", "mrp_price", "unanikart_rate", "discount_display")
         }),
         ("Stock", {
             "fields": ("stock", "is_active")
@@ -588,7 +588,7 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
             "fields": ("is_bestseller", "is_trending", "is_new_arrival", "is_featured")
         }),
         ("Images", {
-            "fields": ("main_cover_preview", "main_cover")
+            "fields": ("main_cover_preview", "main_cover", "unanikart_cover_url", "unanikart_cover_urls")
         }),
         ("Book Files", {
             "fields": ("toc_pdf", "sample_pdf")

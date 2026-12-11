@@ -29,7 +29,7 @@ class CategorySitemap(Sitemap):
     changefreq = "daily"
 
     def items(self):
-        return Category.objects.all().only("slug")
+        return Category.objects.filter(is_active=True).only("slug")
 
     def location(self, obj):
         return reverse("category_books", args=[obj.slug])

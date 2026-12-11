@@ -28,10 +28,10 @@
                 {% endif %}
 
                 <div class="p-4 d-flex align-items-center justify-content-center book-media-area">
-                    {% if book.main_cover %}
+                    {% if book.main_cover or book.unanikart_cover_url %}
                         <img id="mainImage"
                              class="img-fluid book-main-image"
-                             src="{{ book.main_cover.url }}"
+                             src="{% if book.main_cover %}{{ book.main_cover.url }}{% else %}{{ book.unanikart_cover_url }}{% endif %}"
                              style="width: 100%; height: 100%; object-fit: contain; transition: opacity 0.3s;"
                              alt="Cover of {{ book.title }}"
                              fetchpriority="high"
@@ -44,12 +44,13 @@
                 </div>
             </div>
 
-            {% if book.images.all or book.main_cover %}
+            {% if book.images.all or book.main_cover or book.unanikart_cover_urls %}
             <div class="d-flex gap-2 mt-3 overflow-auto pb-2 custom-scrollbar thumbs-row">
-                {% if book.main_cover %}
-                <img src="{{ book.main_cover.url }}" class="thumbnail active-thumbnail" alt="Cover of {{ book.title }}" decoding="async"
+                {% if book.main_cover or book.unanikart_cover_url %}
+                <img src="{% if book.main_cover %}{{ book.main_cover.url }}{% else %}{{ book.unanikart_cover_url }}{% endif %}" class="thumbnail active-thumbnail" alt="Cover of {{ book.title }}" decoding="async"
                      onclick="changeImage(this.src, this)">
                 {% endif %}
+                {% if not book.main_cover %}{% for cover_url in book.unanikart_cover_urls %}{% if cover_url != book.unanikart_cover_url %}<img src="{{ cover_url }}" class="thumbnail" alt="{{ book.title }} cover image" loading="lazy" decoding="async" onclick="changeImage(this.src, this)">{% endif %}{% endfor %}{% endif %}
                 {% for img in book.images.all %}
                     {% if img.image %}
                     <img src="{{ img.image.url }}" class="thumbnail" alt="{{ book.title }} gallery image" loading="lazy" decoding="async"
@@ -186,6 +187,13 @@
                                         <th>ISBN</th>
                                         <td>{% if book.isbn %}{{ book.isbn }}{% else %}—{% endif %}</td>
                                     </tr>
+                                    <tr><th>UnaniKart rate</th><td>{% if book.unanikart_rate != None %}₹{{ book.unanikart_rate }}{% else %}—{% endif %}</td></tr>
+                                    <tr><th>Dimension</th><td>{% if book.dimension %}{{ book.dimension }}{% else %}—{% endif %}</td></tr>
+                                    <tr><th>Quantity unit</th><td>{% if book.quantity_unit %}{{ book.quantity_unit }}{% else %}—{% endif %}</td></tr>
+                                    <tr><th>Publisher</th><td>{% if book.publisher %}{{ book.publisher }}{% else %}—{% endif %}</td></tr>
+                                    <tr><th>Edition</th><td>{% if book.edition %}{{ book.edition }}{% else %}—{% endif %}</td></tr>
+                                    <tr><th>Language</th><td>{% if book.language %}{{ book.language }}{% else %}—{% endif %}</td></tr>
+                                    <tr><th>NCISM syllabus book</th><td>{% if book.ncims_syllabus_book %}Yes{% else %}No{% endif %}</td></tr>
                                     <tr>
                                         <th>Published Year</th>
                                         <td>{% if book.published_year %}{{ book.published_year }}{% else %}—{% endif %}</td>

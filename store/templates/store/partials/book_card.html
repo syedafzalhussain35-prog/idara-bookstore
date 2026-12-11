@@ -26,8 +26,8 @@
 
         <!-- IMAGE -->
         <a href="{% url 'book_detail' book.id %}">
-            {% if book.main_cover %}
-            <img src="{{ book.main_cover.url }}"
+            {% if book.main_cover or book.unanikart_cover_url %}
+            <img src="{% if book.main_cover %}{{ book.main_cover.url }}{% else %}{{ book.unanikart_cover_url }}{% endif %}"
                  class="card-img-top p-3"
                  alt="{{ book.title }}"
                  loading="lazy"
