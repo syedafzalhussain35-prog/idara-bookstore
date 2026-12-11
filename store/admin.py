@@ -10,6 +10,7 @@ from django.db import transaction
 from django.db.models import Sum, Case, When, Value, IntegerField, Count
 from django.db.models.functions import Trim
 from django.utils.text import slugify
+from django.core.management import call_command
 from decimal import Decimal, InvalidOperation
 import re
 import zipfile
@@ -830,8 +831,28 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
                 self.admin_site.admin_view(self.import_images_view),
                 name="store_book_import_images",
             ),
+            path(
+                "sync-unanikart/",
+                self.admin_site.admin_view(self.sync_unanikart_catalog_view),
+                name="store_book_sync_unanikart",
+            ),
         ]
         return custom_urls + urls
+
+    def sync_unanikart_catalog_view(self, request):
+        if not self.has_change_permission(request):
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+        context = {**self.admin_site.each_context(request), "opts": self.model._meta}
+        if request.method == "POST":
+            output = StringIO()
+            try:
+                call_command("sync_unanikart_books", stdout=output, stderr=output)
+                self.message_user(request, output.getvalue().strip(), level=messages.SUCCESS)
+                return redirect("admin:store_book_changelist")
+            except Exception as exc:
+                self.message_user(request, f"UnaniKart sync failed: {exc}", level=messages.ERROR)
+        return render(request, "admin/store/book/sync_unanikart.html", context)
 
     def download_books_export_csv_view(self, request):
         response = HttpResponse(content_type="text/csv")

@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  › <a href="{% url 'admin:app_list' app_label='store' %}">Store</a>
+  › <a href="{% url 'admin:store_book_changelist' %}">Books</a>
+  › Sync UnaniKart catalog
+</div>
+{% endblock %}
+
+{% block content %}
+<div>
+  <p>This reads UnaniKart book details and updates the Django catalog. It does not import stock or write to UnaniKart.</p>
+  <p>Existing Django website stock, price, visibility, and merchandising settings are preserved. New books start with zero website stock.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="submit-row">
+      <input type="submit" value="Start catalog sync" class="default">
+      <a href="{% url 'admin:store_book_changelist' %}" class="button cancel-link">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
