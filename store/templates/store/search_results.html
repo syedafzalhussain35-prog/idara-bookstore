@@ -6,20 +6,36 @@
 {% block content %}
 <div class="container py-5">
 
-    <h4 class="mb-3">
-        Search results for ?{{ query }}?
-    </h4>
+    <div class="discovery-heading mb-3">
+        <div>
+            <p class="eyebrow mb-1">Book discovery</p>
+            <h1 class="h3 mb-1">{% if query %}Results for “{{ query }}”{% else %}Browse books{% endif %}</h1>
+            <p class="text-muted mb-0">{{ books_count }} book{{ books_count|pluralize }}{% if query %} found{% endif %}</p>
+        </div>
+        <a href="{% url 'home' %}" class="btn btn-brand-outline rounded-pill"><i class="fas fa-arrow-left me-1"></i> Browse categories</a>
+    </div>
 
-    <details class="filter-accordion mb-3" {% if subject_slug or min_price or max_price or rating %}open{% endif %}>
+    <details class="filter-accordion mb-3" {% if category_slug or author or subject_slug or min_price or max_price or rating or in_stock or sort %}open{% endif %}>
         <summary class="filter-summary">Filters & Sort</summary>
         <div class="filter-body">
     <form method="get" class="row g-2 align-items-end category-filters">
         <input type="hidden" name="q" value="{{ query }}">
-        {% if category_slug %}
-            <input type="hidden" name="category" value="{{ category_slug }}">
-        {% endif %}
-        <div class="col-12 col-md-4">
-            <select name="subject" class="form-select">
+        <div class="col-12 col-md-3">
+            <label class="form-label small fw-semibold" for="searchCategory">Category</label>
+            <select id="searchCategory" name="category" class="form-select">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                <option value="{{ category.slug }}" {% if category_slug == category.slug %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label small fw-semibold" for="searchAuthor">Author</label>
+            <input id="searchAuthor" type="search" name="author" class="form-control" placeholder="Author name" value="{{ author }}">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label small fw-semibold" for="searchSubject">Subject</label>
+            <select id="searchSubject" name="subject" class="form-select">
                 <option value="">All Subjects</option>
                 {% for subject in subjects %}
                 <option value="{{ subject.slug }}" {% if subject_slug == subject.slug %}selected{% endif %}>
@@ -30,30 +46,52 @@
         </div>
 
         <div class="col-6 col-md-2">
-            <input type="number" name="min_price" class="form-control" placeholder="Min ?"
+            <label class="form-label small fw-semibold" for="searchMinPrice">Min price</label>
+            <input id="searchMinPrice" type="number" min="0" step="1" name="min_price" class="form-control" placeholder="₹"
                    value="{{ min_price }}">
         </div>
 
         <div class="col-6 col-md-2">
-            <input type="number" name="max_price" class="form-control" placeholder="Max ?"
+            <label class="form-label small fw-semibold" for="searchMaxPrice">Max price</label>
+            <input id="searchMaxPrice" type="number" min="0" step="1" name="max_price" class="form-control" placeholder="₹"
                    value="{{ max_price }}">
         </div>
 
         <div class="col-12 col-md-2">
-            <select name="rating" class="form-select">
+            <label class="form-label small fw-semibold" for="searchRating">Rating</label>
+            <select id="searchRating" name="rating" class="form-select">
                 <option value="">Any Rating</option>
-                <option value="4" {% if rating == "4" %}selected{% endif %}>4? & up</option>
-                <option value="3" {% if rating == "3" %}selected{% endif %}>3? & up</option>
-                <option value="2" {% if rating == "2" %}selected{% endif %}>2? & up</option>
+                <option value="4" {% if rating == "4" %}selected{% endif %}>4 stars &amp; up</option>
+                <option value="3" {% if rating == "3" %}selected{% endif %}>3 stars &amp; up</option>
+                <option value="2" {% if rating == "2" %}selected{% endif %}>2 stars &amp; up</option>
             </select>
         </div>
 
-        <div class="col-6 col-md-1">
-            <button class="btn btn-custom w-100">Apply</button>
+        <div class="col-12 col-md-3">
+            <label class="form-label small fw-semibold" for="searchSort">Sort by</label>
+            <select id="searchSort" name="sort" class="form-select">
+                <option value="">Recommended</option>
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="alpha_asc" {% if sort == 'alpha_asc' %}selected{% endif %}>Title: A–Z</option>
+                <option value="alpha_desc" {% if sort == 'alpha_desc' %}selected{% endif %}>Title: Z–A</option>
+                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="searchInStock" {% if in_stock %}checked{% endif %}>
+                <label class="form-check-label" for="searchInStock">In stock only</label>
+            </div>
         </div>
 
         <div class="col-6 col-md-1">
-            <a href="{% url 'search' %}?q={{ query }}{% if category_slug %}&category={{ category_slug }}{% endif %}"
+            <button class="btn btn-custom w-100" type="submit">Apply</button>
+        </div>
+
+        <div class="col-6 col-md-1">
+            <a href="{% url 'search' %}?q={{ query|urlencode }}"
                class="btn btn-outline-secondary w-100">
                 Clear
             </a>
@@ -63,6 +101,12 @@
     </details>
 
     <div class="filter-chips mb-4">
+        {% if category_slug %}
+            {% for category in categories %}
+                {% if category.slug == category_slug %}<span class="chip">Category: {{ category.name }}</span>{% endif %}
+            {% endfor %}
+        {% endif %}
+        {% if author %}<span class="chip">Author: {{ author }}</span>{% endif %}
         {% if subject_slug %}
             {% for subject in subjects %}
                 {% if subject.slug == subject_slug %}
@@ -73,7 +117,13 @@
         {% if min_price or max_price %}
             <span class="chip">Price: {{ min_price|default:"0" }} - {{ max_price|default:"?" }}</span>
         {% endif %}
-        {% if rating %}<span class="chip">{{ rating }}? & up</span>{% endif %}
+        {% if rating %}<span class="chip">{{ rating }} stars &amp; up</span>{% endif %}
+        {% if in_stock %}<span class="chip">In stock</span>{% endif %}
+        {% if sort == 'newest' %}<span class="chip">Newest first</span>{% endif %}
+        {% if sort == 'alpha_asc' %}<span class="chip">Title: A–Z</span>{% endif %}
+        {% if sort == 'alpha_desc' %}<span class="chip">Title: Z–A</span>{% endif %}
+        {% if sort == 'price_low' %}<span class="chip">Price: low to high</span>{% endif %}
+        {% if sort == 'price_high' %}<span class="chip">Price: high to low</span>{% endif %}
     </div>
 
     {% if books %}
@@ -87,16 +137,16 @@
         </div>
     {% else %}
         <div class="card border-0 shadow-sm p-4 mb-4">
-            <h5 class="fw-bold mb-2">No results found for "{{ query }}"</h5>
+            <h5 class="fw-bold mb-2">{% if query %}No results found for “{{ query }}”{% else %}No books match these filters{% endif %}</h5>
             <p class="text-muted mb-2">Try these suggestions:</p>
             <ul class="text-muted mb-3">
-                <li>Check spelling (author/title).</li>
-                <li>Use fewer words.</li>
-                <li>Remove some filters and search again.</li>
+                <li>Check the title or author spelling.</li>
+                <li>Try fewer words or choose another category.</li>
+                <li>Remove filters or switch off “In stock only”.</li>
             </ul>
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-sm btn-outline-dark" href="{% url 'search' %}">Reset Search</a>
-                <a class="btn btn-sm btn-brand" href="{% url 'home' %}">Browse Home</a>
+                <a class="btn btn-sm btn-outline-dark" href="{% url 'home' %}">Reset Search</a>
+                <a class="btn btn-sm btn-brand" href="{% url 'search' %}">Browse all books</a>
                 {% if has_filters %}
                 <a class="btn btn-sm btn-outline-secondary" href="{% url 'search' %}?q={{ query|urlencode }}">Keep keyword only</a>
                 {% endif %}

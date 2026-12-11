@@ -18,10 +18,21 @@
 
 
 
-    <div class="row">
+    <div class="checkout-assurance mb-4" aria-label="Checkout information">
+        {% if razorpay_enabled %}
+        <span><i class="fas fa-lock me-1" aria-hidden="true"></i>Secure payment opens with Razorpay</span>
+        {% else %}
+        <span class="text-danger"><i class="fas fa-circle-exclamation me-1" aria-hidden="true"></i>Online payment is temporarily unavailable</span>
+        {% endif %}
+        <a href="{% url 'shipping_policy' %}">Shipping &amp; delivery</a>
+        <a href="{% url 'returns_policy' %}">Returns &amp; cancellations</a>
+        <a href="{% url 'payment_policy' %}">Payment policy</a>
+    </div>
+
+    <div class="row g-4 checkout-layout">
 
         <!-- ================= LEFT : FORM ================= -->
-        <div class="col-md-7 mb-4">
+        <div class="col-md-7 mb-4 checkout-form-column order-2 order-md-1">
             <div class="card shadow-sm border-0">
                 <div class="card-header text-white py-3" style="background-color: var(--primary-magenta);">
                     <h5 class="mb-0 fw-bold">
@@ -56,46 +67,46 @@
                         {% endif %}
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Full Name</label>
-                            <input type="text" name="full_name" class="form-control"
+                            <label class="form-label fw-bold" for="checkoutFullName">Full Name</label>
+                            <input id="checkoutFullName" type="text" name="full_name" class="form-control" autocomplete="name"
                                    placeholder="Enter your full name"
                                    value="{% if default_address %}{{ default_address.full_name }}{% endif %}"
                                    required>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Email</label>
-                            <input type="email" name="email" class="form-control"
+                            <label class="form-label fw-bold" for="checkoutEmail">Email</label>
+                            <input id="checkoutEmail" type="email" name="email" class="form-control" autocomplete="email" inputmode="email"
                                    placeholder="Email address"
                                    value="{% if user.is_authenticated %}{{ user.email }}{% endif %}"
                                    required>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Mobile Number</label>
-                            <input type="text" name="mobile" class="form-control"
+                            <label class="form-label fw-bold" for="checkoutMobile">Mobile Number</label>
+                            <input id="checkoutMobile" type="tel" name="mobile" class="form-control" autocomplete="tel" inputmode="tel"
                                    placeholder="e.g. 9876543210"
                                    value="{% if default_address %}{{ default_address.phone }}{% endif %}"
                                    required>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Address</label>
-                            <textarea name="address" class="form-control" rows="3"
+                            <label class="form-label fw-bold" for="checkoutAddress">Address</label>
+                            <textarea id="checkoutAddress" name="address" class="form-control" rows="3" autocomplete="street-address"
                                       placeholder="Street address, Apartment, etc." required>{% if default_address %}{{ default_address.address }}{% endif %}</textarea>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">City</label>
-                                <input type="text" name="city" class="form-control"
+                                <label class="form-label fw-bold" for="checkoutCity">City</label>
+                                <input id="checkoutCity" type="text" name="city" class="form-control" autocomplete="address-level2"
                                        placeholder="City"
                                        value="{% if default_address %}{{ default_address.city }}{% endif %}"
                                        required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Zip Code</label>
-                                <input type="text" name="zip_code" class="form-control"
+                                <label class="form-label fw-bold" for="checkoutZip">Zip Code</label>
+                                <input id="checkoutZip" type="text" name="zip_code" class="form-control" autocomplete="postal-code" inputmode="numeric"
                                        placeholder="PIN Code"
                                        value="{% if default_address %}{{ default_address.zip_code }}{% endif %}"
                                        required>
@@ -152,21 +163,16 @@
                             Payment Method
                         </h5>
 
-                        <div class="p-3 border rounded bg-light mb-3">
+                        <div class="p-3 border rounded bg-light mb-3" role="group" aria-label="Payment method">
                             <div class="form-check">
-                                <input class="form-check-input" type="radio" checked>
-                                <label class="form-check-label fw-bold">
+                                <input class="form-check-input" type="radio" name="payment_method" id="paymentRazorpay" value="razorpay" checked disabled>
+                                <label class="form-check-label fw-bold" for="paymentRazorpay">
                                     Razorpay (UPI, Card, NetBanking, Wallets)
                                 </label>
                                 <div class="text-muted small mt-1">
-                                    Pay securely using Razorpay.
+                                    {% if razorpay_enabled %}Payment opens in Razorpay after you continue.{% else %}This option is temporarily unavailable.{% endif %}
                                 </div>
                             </div>
-                            {% if not razorpay_enabled %}
-                            <div class="alert alert-warning small mt-3 mb-0">
-                                Razorpay is not configured. Please try again later.
-                            </div>
-                            {% endif %}
                         </div>
 
                         {% if user.is_authenticated and coin_wallet %}
@@ -188,20 +194,19 @@
                         {% endif %}
 
 
-                        <div class="d-flex flex-wrap gap-2 align-items-center mb-3 text-muted small">
-                            <span class="badge text-bg-light border">Secure Checkout</span>
-                            <span><i class="fas fa-lock me-1"></i>SSL Protected</span>
-                            <span><i class="fas fa-shield-alt me-1"></i>Trusted Payments</span>
-                        </div>
                         <div class="alert alert-light border small mb-3">
-                            Once order is confirmed it cannot be changed or cancelled. For changes please mail us.
+                            Orders can be cancelled only before dispatch. Review our <a href="{% url 'returns_policy' %}">cancellation policy</a> or <a href="{% url 'contact' %}">contact us</a> if you need help.
                         </div>
 
                         <button type="submit" id="placeOrderBtn"
                                 class="btn btn-lg w-100 mt-2 text-white fw-bold shadow-sm"
-                                style="background-color: var(--primary-magenta);">
-                            Place Order
+                                style="background-color: var(--primary-magenta);"
+                                {% if not razorpay_enabled %}disabled{% endif %}>
+                            {% if razorpay_enabled %}Continue to secure payment{% else %}Online payment temporarily unavailable{% endif %}
                         </button>
+                        {% if not razorpay_enabled %}
+                        <p class="small text-danger mt-2 mb-0">Online payment is not available right now. Please <a href="{% url 'contact' %}">contact us</a> for help with your order.</p>
+                        {% endif %}
                     </form>
 
                 </div>
@@ -209,7 +214,7 @@
         </div>
 
         <!-- ================= RIGHT : ORDER SUMMARY ================= -->
-        <div class="col-md-5">
+        <div class="col-md-5 order-1 order-md-2 checkout-summary-column">
             <div class="card shadow-sm border-0 bg-white">
                 <div class="card-header py-3" style="background-color: var(--accent-gold);">
                     <h5 class="mb-0 fw-bold text-dark">
@@ -226,7 +231,9 @@
                                     {% if item.book.main_cover %}
                                         <img src="{{ item.book.main_cover.url }}"
                                              class="rounded"
-                                             style="width:50px;height:60px;object-fit:cover;">
+                                             alt="Cover of {{ item.book.title }}"
+                                             loading="lazy" decoding="async"
+                                             style="width:50px;height:60px;object-fit:contain;background:#f8f9fa;">
                                     {% else %}
                                         <div class="bg-light rounded d-flex align-items-center justify-content-center"
                                              style="width:50px;height:60px;">
@@ -306,6 +313,7 @@
                         <span>Shipping</span>
                         <span>₹{{ shipping_amount }}</span>
                     </div>
+
                     <div class="d-flex justify-content-between mb-2 text-muted">
                         <span>Coupon Discount</span>
                         <span>- &#8377;{{ coupon_discount|default:"0.00" }}</span>
@@ -318,6 +326,12 @@
                               id="grandTotal">
                             ₹{{ payable_total|default:total_cost }}
                         </span>
+                    </div>
+
+                    <div class="checkout-delivery-note rounded-3 p-3 mt-3">
+                        <div class="fw-semibold"><i class="fas fa-box me-2" aria-hidden="true"></i>Delivery information</div>
+                        <p class="small text-muted mb-2">Paid orders are typically processed within 1–2 working days. Delivery estimates vary by location.</p>
+                        <a class="small" href="{% url 'shipping_policy' %}">View shipping details</a>
                     </div>
                 </div>
             </div>
@@ -383,7 +397,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const resetButton = () => {
         if (button) {
             button.disabled = false;
-            button.textContent = "Place Order";
+            button.textContent = "Continue to secure payment";
         }
     };
 

@@ -483,7 +483,7 @@
         width: 46px;
         height: 62px;
         border-radius: 8px;
-        object-fit: cover;
+        object-fit: contain;
         background: #f4f1f3;
         flex-shrink: 0;
         box-shadow: 0 6px 12px rgba(0,0,0,0.12);
@@ -1271,7 +1271,7 @@
     .cart-table td[data-label="Product"] img {
         width: 60px;
         height: 76px;
-        object-fit: cover;
+        object-fit: contain;
     }
 
     .cart-table td[data-label="Action"] {
@@ -1313,6 +1313,13 @@
     text-align: center;
     font-weight: 600;
     color: #333;
+}
+
+@media (max-width: 768px) {
+    .qty-btn {
+        width: 42px;
+        height: 42px;
+    }
 }
 
 
@@ -2751,6 +2758,189 @@ footer {
     .checkout-page .checkout-steps .step {
         font-size: 0.74rem;
         padding: 6px 8px;
+    }
+}
+
+/* Storefront discovery, purchase clarity, and mobile checkout refinements */
+@media (max-width: 768px) {
+    .navbar-toggle-row .navbar-toggler {
+        min-height: 44px;
+    }
+
+    .home-page .book-card .btn,
+    .category-page .book-card .btn,
+    .cart-table .btn.btn-outline-danger {
+        min-height: 42px;
+    }
+
+    .home-page .wishlist-btn,
+    .category-page .wishlist-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    body[data-page="cart_detail"] .sticky-cart,
+    body[data-page="checkout"] .sticky-cart {
+        display: none;
+    }
+}
+
+.discovery-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.discovery-heading .eyebrow {
+    color: var(--primary-magenta);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.book-card-stock {
+    font-weight: 600;
+}
+
+.book-card-stock.available,
+.product-stock.in-stock {
+    color: #18733a;
+}
+
+.book-card-stock.unavailable,
+.product-stock.out-of-stock {
+    color: #a23a45;
+}
+
+.product-purchase-card {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #eee1e9;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff, #fff8fb);
+}
+
+.product-purchase-card .product-price {
+    line-height: 1.1;
+}
+
+.product-stock {
+    width: fit-content;
+    font-weight: 700;
+}
+
+.product-delivery-note {
+    color: #667085;
+    font-size: 0.88rem;
+}
+
+.book-review-summary {
+    text-decoration: none;
+}
+
+.book-review-summary:hover,
+.book-review-summary:focus-visible {
+    text-decoration: underline;
+}
+
+.product-assurance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+}
+
+.product-assurance a,
+.checkout-assurance a {
+    color: #6e2450;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.product-assurance a:hover,
+.checkout-assurance a:hover {
+    text-decoration: underline;
+}
+
+.checkout-assurance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 12px 16px;
+    border: 1px solid #eee1e9;
+    border-radius: 14px;
+    background: #fff9fc;
+    font-size: 0.9rem;
+}
+
+.checkout-assurance span {
+    color: #475467;
+}
+
+.checkout-delivery-note {
+    border: 1px solid #eee1e9;
+    background: #fff9fc;
+}
+
+.checkout-summary-column > .card {
+    position: sticky;
+    top: 92px;
+}
+
+.category-filters-inline .filter-item.availability {
+    width: 180px;
+}
+
+.category-filters-inline .filter-item.price-min,
+.category-filters-inline .filter-item.price-max {
+    width: 130px;
+}
+
+@media (max-width: 767px) {
+    .discovery-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .discovery-heading .btn {
+        min-height: 44px;
+    }
+
+    .checkout-assurance {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        font-size: 0.82rem;
+    }
+
+    .checkout-summary-column > .card {
+        position: static;
+    }
+
+    .checkout-layout {
+        row-gap: 14px;
+    }
+
+    .product-purchase-card {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 420px) {
+    .checkout-assurance {
+        grid-template-columns: 1fr;
+    }
+
+    .product-assurance {
+        display: grid;
+        gap: 10px;
+    }
+
+    .book-detail-page .product-price {
+        font-size: 2.25rem;
     }
 }
 

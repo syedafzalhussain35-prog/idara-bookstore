@@ -23,6 +23,10 @@
     <link rel="apple-touch-icon" href="{% static 'favicon.png' %}">
 
     <!-- Bootstrap & Icons -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 
@@ -54,6 +58,7 @@
 
 <body class="{% if site_background_url %}site-bg{% endif %}"
       style="{% if site_background_url %}background-image: url('{{ site_background_url }}');{% endif %}"
+      data-page="{{ request.resolver_match.url_name|default:'' }}"
       data-auth="{% if user.is_authenticated %}1{% else %}0{% endif %}"
       data-login-url="{% url 'account_login' %}?next={{ request.path }}">
 
@@ -115,20 +120,26 @@
 
 <div class="header-right">
     <div class="search-container">
-        <form method="GET" action="{% url 'search' %}" class="d-flex gap-2 flex-wrap">
+        <form method="GET" action="{% url 'search' %}" class="d-flex gap-2 flex-wrap" role="search">
             <div class="flex-grow-1 d-flex">
                 <input class="form-control search-input"
                        name="q"
-                       placeholder="Search by product name"
+                       value="{{ request.GET.q|default:'' }}"
+                       placeholder="Search books, authors, subjects"
+                       aria-label="Search books by title or author"
+                       role="combobox"
+                       aria-autocomplete="list"
+                       aria-expanded="false"
+                       aria-controls="liveSearchResults"
                        autocomplete="off">
-                <button class="btn search-btn" type="submit">
-                    <i class="fas fa-search"></i>
+                <button class="btn search-btn" type="submit" aria-label="Search books">
+                    <i class="fas fa-search" aria-hidden="true"></i>
                 </button>
             </div>
         </form>
 
         <!-- LIVE SEARCH DROPDOWN -->
-        <div id="liveSearchResults" class="list-group"></div>
+        <div id="liveSearchResults" class="list-group" role="listbox" aria-label="Book suggestions"></div>
     </div>
 
     <div class="user-actions">
@@ -150,7 +161,7 @@
                     {% for item in wishlist_preview_items %}
                     <a class="preview-item" href="{% url 'book_detail' item.book.id %}">
                         {% if item.book.main_cover %}
-                            <img class="preview-thumb" src="{{ item.book.main_cover.url }}" alt="{{ item.book.title }}">
+                            <img class="preview-thumb" src="{{ item.book.main_cover.url }}" alt="Cover of {{ item.book.title }}" loading="lazy" decoding="async">
                         {% else %}
                             <div class="preview-thumb"></div>
                         {% endif %}
@@ -192,7 +203,7 @@
                     {% for item in cart_preview_items %}
                     <a class="preview-item" href="{% url 'book_detail' item.book.id %}">
                         {% if item.book.main_cover %}
-                            <img class="preview-thumb" src="{{ item.book.main_cover.url }}" alt="{{ item.book.title }}">
+                            <img class="preview-thumb" src="{{ item.book.main_cover.url }}" alt="Cover of {{ item.book.title }}" loading="lazy" decoding="async">
                         {% else %}
                             <div class="preview-thumb"></div>
                         {% endif %}
@@ -229,7 +240,7 @@
                 {% for book in recently_viewed_books %}
                 <a class="preview-item" href="{% url 'book_detail' book.id %}">
                     {% if book.main_cover %}
-                        <img class="preview-thumb" src="{{ book.main_cover.url }}" alt="{{ book.title }}">
+                        <img class="preview-thumb" src="{{ book.main_cover.url }}" alt="Cover of {{ book.title }}" loading="lazy" decoding="async">
                     {% else %}
                         <div class="preview-thumb"></div>
                     {% endif %}
@@ -296,7 +307,7 @@
                     {% for item in cart_preview_items %}
                     <a class="preview-item" href="{% url 'book_detail' item.book.id %}">
                         {% if item.book.main_cover %}
-                            <img class="preview-thumb" src="{{ item.book.main_cover.url }}" alt="{{ item.book.title }}">
+                            <img class="preview-thumb" src="{{ item.book.main_cover.url }}" alt="Cover of {{ item.book.title }}" loading="lazy" decoding="async">
                         {% else %}
                             <div class="preview-thumb"></div>
                         {% endif %}
@@ -356,7 +367,7 @@
             <i class="fas fa-bars"></i> Menu
         </button>
 
-        <div class="collapse navbar-collapse justify-content-center" id="mainMenu">
+        <div class="collapse navbar-collapse justify-content-center" id="mainMenu" data-bs-parent=".menu-navbar .container">
             <ul class="navbar-nav">
 
                 <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
@@ -464,7 +475,7 @@
             </ul>
         </div>
 
-        <div class="collapse d-lg-none" id="categoryMenu">
+        <div class="collapse d-lg-none" id="categoryMenu" data-bs-parent=".menu-navbar .container">
             <ul class="navbar-nav mobile-categories">
                 {% if not nav_categories %}
                 <li class="nav-item">
@@ -618,6 +629,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (query.length < 2) {
             resultsBox.style.display = "none";
+            searchInput.setAttribute("aria-expanded", "false");
+            searchInput.removeAttribute("aria-activedescendant");
             resultsBox.innerHTML = "";
             activeIndex = -1;
             return;
@@ -627,36 +640,60 @@ document.addEventListener("DOMContentLoaded", function () {
             fetch(`/search/live/?q=${encodeURIComponent(query)}`)
                 .then(res => res.json())
                 .then(data => {
+                    if (searchInput.value.trim() !== query) return;
                     resultsBox.innerHTML = "";
                     activeIndex = -1;
+                    searchInput.removeAttribute("aria-activedescendant");
 
                     if (!data.results || !data.results.length) {
                         resultsBox.style.display = "none";
+                        searchInput.setAttribute("aria-expanded", "false");
                         return;
                     }
 
-                    data.results.forEach(item => {
+                    data.results.forEach((item, index) => {
                         const a = document.createElement("a");
                         a.href = item.url;
-                        a.className =
-                            "list-group-item list-group-item-action d-flex gap-3";
+                        a.id = `liveSearchOption-${index}`;
+                        a.className = "list-group-item list-group-item-action d-flex gap-3";
+                        a.setAttribute("role", "option");
 
-                        a.innerHTML = `
-                            <img src="${item.image || '/static/store/images/no-book.png'}"
-                                 style="width:42px;height:58px;object-fit:contain">
-                            <div>
-                                <div class="fw-semibold">${item.title}</div>
-                                <small class="text-muted">${item.author}</small>
-                            </div>
-                        `;
+                        const imageBox = document.createElement("span");
+                        imageBox.style.cssText = "width:42px;height:58px;display:flex;align-items:center;justify-content:center;flex:none;background:#f6f2f5;border-radius:6px";
+                        if (item.image) {
+                            const image = document.createElement("img");
+                            image.src = item.image;
+                            image.alt = "";
+                            image.loading = "lazy";
+                            image.decoding = "async";
+                            image.style.cssText = "width:100%;height:100%;object-fit:contain";
+                            imageBox.appendChild(image);
+                        } else {
+                            const icon = document.createElement("i");
+                            icon.className = "fas fa-book text-muted";
+                            icon.setAttribute("aria-hidden", "true");
+                            imageBox.appendChild(icon);
+                        }
+
+                        const details = document.createElement("div");
+                        const title = document.createElement("div");
+                        title.className = "fw-semibold";
+                        title.textContent = item.title || "Untitled book";
+                        const author = document.createElement("small");
+                        author.className = "text-muted";
+                        author.textContent = item.author || "Author not listed";
+                        details.append(title, author);
+                        a.append(imageBox, details);
 
                         resultsBox.appendChild(a);
                     });
 
                     resultsBox.style.display = "block";
+                    searchInput.setAttribute("aria-expanded", "true");
                 })
                 .catch(() => {
                     resultsBox.style.display = "none";
+                    searchInput.setAttribute("aria-expanded", "false");
                 });
         }, 300); // debounce
     });
@@ -664,6 +701,12 @@ document.addEventListener("DOMContentLoaded", function () {
     /* ---------- KEYBOARD NAV ---------- */
     searchInput.addEventListener("keydown", function (e) {
         const items = resultsBox.querySelectorAll(".list-group-item");
+        if (e.key === "Escape") {
+            resultsBox.style.display = "none";
+            searchInput.setAttribute("aria-expanded", "false");
+            activeIndex = -1;
+            return;
+        }
         if (!items.length) return;
 
         if (e.key === "ArrowDown") {
@@ -682,9 +725,15 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        items.forEach(item => item.classList.remove("active"));
+        items.forEach((item, index) => {
+            const isActive = index === activeIndex;
+            item.classList.toggle("active", isActive);
+            item.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
         if (activeIndex >= 0) {
-            items[activeIndex].classList.add("active");
+            searchInput.setAttribute("aria-activedescendant", items[activeIndex].id);
+        } else {
+            searchInput.removeAttribute("aria-activedescendant");
         }
     });
 
@@ -692,6 +741,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("click", function (e) {
         if (!e.target.closest(".search-container")) {
             resultsBox.style.display = "none";
+            searchInput.setAttribute("aria-expanded", "false");
         }
     });
 

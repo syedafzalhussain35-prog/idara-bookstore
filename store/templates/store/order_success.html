@@ -54,11 +54,20 @@
                 </div>
             </div>
             <hr>
-            <p class="mb-0 small text-muted">A confirmation email has been sent to you.</p>
+            <p class="mb-0 small text-muted">A confirmation email has been sent to you. Dispatch tracking details are shared by email or SMS.</p>
         </div>
     </div>
 
     <div class="mt-5 d-flex flex-column align-items-center gap-2">
+        {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}#order-history" class="btn btn-lg btn-brand-outline rounded-pill px-4 w-100" style="max-width: 320px;">
+            Track this order
+        </a>
+        {% else %}
+        <a href="mailto:idara.kitabulshifa@gmail.com?subject=Order%20%23{{ order.id }}%20tracking" class="btn btn-lg btn-brand-outline rounded-pill px-4 w-100" style="max-width: 320px;">
+            Contact us about tracking
+        </a>
+        {% endif %}
         <a href="{% url 'home' %}" class="btn btn-lg px-5 rounded-pill shadow-sm text-white fw-bold w-100" style="max-width: 320px; background-color: var(--primary-magenta);">
             Return to Shop
         </a>

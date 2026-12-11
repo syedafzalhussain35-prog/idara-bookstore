@@ -31,7 +31,7 @@
                                     <td class="p-3" data-label="Product">
                                         <div class="d-flex align-items-center">
                                             {% if item.book.main_cover %}
-                                                <img src="{{ item.book.main_cover.url }}" alt="{{ item.book.title }}" class="rounded me-3" style="width: 50px; height: 60px; object-fit: cover;">
+                                                <img src="{{ item.book.main_cover.url }}" alt="Cover of {{ item.book.title }}" class="rounded me-3" loading="lazy" decoding="async" style="width: 50px; height: 60px; object-fit: contain; background: #f8f9fa;">
                                             {% else %}
                                                 <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 60px;">
                                                     <i class="fas fa-book text-muted"></i>
@@ -48,12 +48,12 @@
                                         <div class="qty-controls">
                                             <form action="{% url 'update_cart_item' item.id 'minus' %}" method="post" class="d-inline">
                                                 {% csrf_token %}
-                                                <button type="submit" class="qty-btn">-</button>
+                                                <button type="submit" class="qty-btn" aria-label="Decrease quantity of {{ item.book.title }}">−</button>
                                             </form>
                                             <span class="qty-value">{{ item.quantity }}</span>
                                             <form action="{% url 'update_cart_item' item.id 'plus' %}" method="post" class="d-inline">
                                                 {% csrf_token %}
-                                                <button type="submit" class="qty-btn">+</button>
+                                                <button type="submit" class="qty-btn" aria-label="Increase quantity of {{ item.book.title }}">+</button>
                                             </form>
                                         </div>
                                     </td>
@@ -61,7 +61,7 @@
                                     <td class="p-3 text-end" data-label="Action">
                                         <form action="{% url 'remove_from_cart' item.id %}" method="post" class="d-inline">
                                             {% csrf_token %}
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Item">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Item" aria-label="Remove {{ item.book.title }} from cart">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -87,12 +87,12 @@
                                         <div class="qty-controls">
                                             <form action="{% url 'update_bundle_item' bitem.id 'minus' %}" method="post" class="d-inline">
                                                 {% csrf_token %}
-                                                <button type="submit" class="qty-btn">-</button>
+                                                <button type="submit" class="qty-btn" aria-label="Decrease quantity of {{ bitem.bundle.name }}">−</button>
                                             </form>
                                             <span class="qty-value">{{ bitem.quantity }}</span>
                                             <form action="{% url 'update_bundle_item' bitem.id 'plus' %}" method="post" class="d-inline">
                                                 {% csrf_token %}
-                                                <button type="submit" class="qty-btn">+</button>
+                                                <button type="submit" class="qty-btn" aria-label="Increase quantity of {{ bitem.bundle.name }}">+</button>
                                             </form>
                                         </div>
                                     </td>
@@ -100,7 +100,7 @@
                                     <td class="p-3 text-end" data-label="Action">
                                         <form action="{% url 'remove_bundle_from_cart' bitem.id %}" method="post" class="d-inline">
                                             {% csrf_token %}
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Bundle">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Bundle" aria-label="Remove {{ bitem.bundle.name }} from cart">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -134,8 +134,9 @@
                     </div>
                     <div class="d-flex justify-content-between mb-3">
                         <span>Shipping</span>
-                        <span class="text-success">Free</span>
+                        <span class="text-muted">Shown at checkout</span>
                     </div>
+                    <p class="small text-muted">Delivery cost depends on your order and is shown before payment. <a href="{% url 'shipping_policy' %}">Shipping details</a></p>
                     <hr>
                     
                     <div class="d-grid">

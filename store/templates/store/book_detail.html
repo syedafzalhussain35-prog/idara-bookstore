@@ -33,7 +33,9 @@
                              class="img-fluid book-main-image"
                              src="{{ book.main_cover.url }}"
                              style="width: 100%; height: 100%; object-fit: contain; transition: opacity 0.3s;"
-                             alt="{{ book.title }}">
+                             alt="Cover of {{ book.title }}"
+                             fetchpriority="high"
+                             decoding="async">
                     {% else %}
                         <div class="text-muted text-center">
                             <i class="fas fa-book fa-4x mb-3"></i><br>No image available
@@ -45,12 +47,12 @@
             {% if book.images.all or book.main_cover %}
             <div class="d-flex gap-2 mt-3 overflow-auto pb-2 custom-scrollbar thumbs-row">
                 {% if book.main_cover %}
-                <img src="{{ book.main_cover.url }}" class="thumbnail active-thumbnail" 
+                <img src="{{ book.main_cover.url }}" class="thumbnail active-thumbnail" alt="Cover of {{ book.title }}" decoding="async"
                      onclick="changeImage(this.src, this)">
                 {% endif %}
                 {% for img in book.images.all %}
                     {% if img.image %}
-                    <img src="{{ img.image.url }}" class="thumbnail" 
+                    <img src="{{ img.image.url }}" class="thumbnail" alt="{{ book.title }} gallery image" loading="lazy" decoding="async"
                          onclick="changeImage(this.src, this)">
                     {% endif %}
                 {% endfor %}
@@ -64,7 +66,7 @@
             </h1>
 
             <p class="text-muted fs-5 mb-3">
-                by <strong class="text-magenta">{{ book.author }}</strong>
+                by <a class="text-magenta fw-semibold" href="{% url 'search' %}?q={{ book.author|urlencode }}&author={{ book.author|urlencode }}">{{ book.author }}</a>
             </p>
 
             <div class="mb-3 d-flex align-items-center">
@@ -84,25 +86,23 @@
                 </span>
             </div>
 
-            <div class="mb-3 text-muted small">
+            <a href="#customer-reviews" class="book-review-summary d-inline-block mb-3 text-muted small">
                 {{ reviews.count }} Verified Reviews
-            </div>
+            </a>
 
-            <div class="mb-4 d-flex align-items-center gap-3 flex-wrap">
-                <span class="display-5 fw-bold text-magenta">₹{{ book.price }}</span>
-
-                {% if book.mrp_price %}
-                <span class="text-muted fs-4 text-decoration-line-through">₹{{ book.mrp_price }}</span>
-                {% endif %}
-
+            <div class="product-purchase-card mb-4">
+                <div class="d-flex align-items-baseline gap-2 flex-wrap">
+                    <span class="product-price display-5 fw-bold text-magenta">₹{{ book.price }}</span>
+                    {% if book.mrp_price and book.mrp_price > book.price %}
+                    <span class="text-muted fs-5 text-decoration-line-through">₹{{ book.mrp_price }}</span>
+                    <span class="badge-sale">Save {{ book.discount_percentage }}%</span>
+                    {% endif %}
+                </div>
                 {% if book.stock > 0 %}
-                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
-                        <i class="fas fa-check-circle me-1"></i> In Stock
-                    </span>
+                    <span class="product-stock in-stock"><i class="fas fa-check-circle me-1" aria-hidden="true"></i>Available to order</span>
+                    <p class="product-delivery-note mb-0">Paid orders are typically processed within 1–2 working days. Delivery timing depends on your location.</p>
                 {% else %}
-                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-2">
-                        <i class="fas fa-times-circle me-1"></i> Out of Stock
-                    </span>
+                    <span class="product-stock out-of-stock"><i class="fas fa-times-circle me-1" aria-hidden="true"></i>Currently unavailable</span>
                 {% endif %}
             </div>
 
@@ -124,6 +124,11 @@
                         <i class="far fa-heart me-1"></i>Wishlist
                     </button>
                 </form>
+            </div>
+
+            <div class="product-assurance mt-3">
+                <a href="{% url 'shipping_policy' %}"><i class="fas fa-truck me-2" aria-hidden="true"></i>Shipping &amp; delivery details</a>
+                <a href="{% url 'returns_policy' %}"><i class="fas fa-rotate-left me-2" aria-hidden="true"></i>Returns &amp; cancellation policy</a>
             </div>
 
             <div class="book-tabs mt-4">
@@ -198,7 +203,7 @@
                                         <td>
                                             {% if book.subjects.all %}
                                                 {% for s in book.subjects.all %}
-                                                    {{ s.name }}{% if not forloop.last %}, {% endif %}
+                                                    <a href="{% url 'subject_books' s.slug %}">{{ s.name }}</a>{% if not forloop.last %}, {% endif %}
                                                 {% endfor %}
                                             {% else %}
                                                 —
@@ -271,7 +276,7 @@
     <div class="row mt-5 justify-content-center">
         <div class="col-lg-8">
             <hr class="mb-5">
-            <h3 class="fw-bold mb-4"><i class="fas fa-comments text-magenta me-2"></i>Customer Reviews</h3>
+            <h3 class="fw-bold mb-4" id="customer-reviews"><i class="fas fa-comments text-magenta me-2"></i>Customer Reviews</h3>
 
             {% for review in reviews %}
             <div class="card border-0 bg-white shadow-sm mb-3 p-3">
@@ -326,6 +331,7 @@
 <script>
 function changeImage(src, element) {
     const mainImg = document.getElementById('mainImage');
+    if (!mainImg || !element) return;
     mainImg.style.opacity = '0.3';
     setTimeout(() => {
         mainImg.src = src;

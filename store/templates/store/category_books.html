@@ -24,7 +24,7 @@
         </div>
     </div>
 
-    <details class="filter-accordion mb-3" {% if request.GET.author or subject_slug or rating %}open{% endif %}>
+    <details class="filter-accordion mb-3" {% if request.GET.author or subject_slug or rating or in_stock or sort or min_price or max_price %}open{% endif %}>
         <summary class="filter-summary">Filters & Sort</summary>
         <div class="filter-body">
             <form method="get" class="category-filters-inline">
@@ -64,6 +64,24 @@
                     </select>
                 </div>
 
+                <div class="filter-item availability">
+                    <label class="visually-hidden" for="categoryAvailability">Availability</label>
+                    <select name="in_stock" id="categoryAvailability" class="form-select">
+                        <option value="">All availability</option>
+                        <option value="1" {% if in_stock %}selected{% endif %}>In stock only</option>
+                    </select>
+                </div>
+
+                <div class="filter-item price-min">
+                    <label class="visually-hidden" for="categoryMinPrice">Minimum price</label>
+                    <input id="categoryMinPrice" type="number" min="0" step="1" name="min_price" class="form-control" placeholder="Min ₹" value="{{ min_price }}">
+                </div>
+
+                <div class="filter-item price-max">
+                    <label class="visually-hidden" for="categoryMaxPrice">Maximum price</label>
+                    <input id="categoryMaxPrice" type="number" min="0" step="1" name="max_price" class="form-control" placeholder="Max ₹" value="{{ max_price }}">
+                </div>
+
                 <div class="filter-item action">
                     <button class="btn btn-custom w-100">Apply</button>
                 </div>
@@ -86,9 +104,11 @@
             {% endfor %}
         {% endif %}
         {% if rating %}<span class="chip">{{ rating }} stars & up</span>{% endif %}
+        {% if in_stock %}<span class="chip">In stock</span>{% endif %}
+        {% if min_price or max_price %}<span class="chip">Price: {{ min_price|default:"0" }}–{{ max_price|default:"Any" }}</span>{% endif %}
     </div>
 
-    <div class="row g-3">
+    <div class="row g-3 infinite-scroll">
         {% for book in books %}
             {% include 'store/partials/book_card.html' %}
         {% empty %}
@@ -97,6 +117,23 @@
         </div>
         {% endfor %}
     </div>
+
+    {% if books.has_other_pages %}
+    <nav class="mt-4 pagination-container" aria-label="Book pages">
+        <ul class="pagination justify-content-center flex-wrap">
+            {% if books.has_previous %}
+            <li class="page-item"><a class="page-link" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k|urlencode }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ books.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ books.number }} of {{ books.paginator.num_pages }}</span></li>
+            {% if books.has_next %}
+            <li class="page-item"><a class="page-link" rel="next" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k|urlencode }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ books.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <div class="infinite-loader text-center my-4" style="display:none;">
+        <span class="text-muted">Loading more books…</span>
+    </div>
+    {% endif %}
 
 </div>
 

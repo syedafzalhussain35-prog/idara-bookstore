@@ -429,6 +429,10 @@ def category_books(request, slug):
     min_price = request.GET.get('min_price', '').strip()
     max_price = request.GET.get('max_price', '').strip()
     rating = request.GET.get('rating', '').strip()
+    in_stock = request.GET.get('in_stock', '').strip() == '1'
+
+    if in_stock:
+        books_qs = books_qs.filter(stock__gt=0)
 
     books_qs = _apply_price_rating_filters(
         books_qs,
@@ -436,6 +440,8 @@ def category_books(request, slug):
         max_price_raw=max_price,
         rating_raw=rating,
     )
+
+    books_qs = books_qs.distinct()
 
     sort = request.GET.get('sort')
     if sort == 'newest':
@@ -451,8 +457,9 @@ def category_books(request, slug):
     elif sort == 'bestseller':
         books_qs = books_qs.filter(is_bestseller=True)
 
-    books = books_qs
-    books_count = books_qs.count()
+    paginator = Paginator(books_qs, 24)
+    books_count = paginator.count
+    books = paginator.get_page(request.GET.get('page'))
 
     wishlist_ids = []
     if request.user.is_authenticated:
@@ -471,6 +478,7 @@ def category_books(request, slug):
         'min_price': min_price,
         'max_price': max_price,
         'rating': rating,
+        'in_stock': in_stock,
         'sort': sort,
         'subjects': subjects,
         'wishlist_ids': wishlist_ids,
@@ -489,14 +497,23 @@ def search(request):
     min_price = request.GET.get('min_price', '').strip()
     max_price = request.GET.get('max_price', '').strip()
     rating = request.GET.get('rating', '').strip()
+    author = request.GET.get('author', '').strip()
+    in_stock = request.GET.get('in_stock', '').strip() == '1'
+    sort = request.GET.get('sort', '').strip()
 
-    books_qs = Book.objects.filter(
-        Q(title__icontains=query) | Q(author__icontains=query),
-        is_active=True,
-    ) if query else Book.objects.none()
+    books_qs = Book.objects.filter(is_active=True)
+    if query:
+        books_qs = books_qs.filter(
+            Q(title__icontains=query) |
+            Q(author__icontains=query) |
+            Q(subjects__name__icontains=query)
+        )
 
     if category_slug:
         books_qs = books_qs.filter(category__slug=category_slug)
+
+    if author:
+        books_qs = books_qs.filter(author__icontains=author)
 
     if subject_slug:
         books_qs = books_qs.filter(subjects__slug=subject_slug)
@@ -508,9 +525,26 @@ def search(request):
         rating_raw=rating,
     )
 
+    if in_stock:
+        books_qs = books_qs.filter(stock__gt=0)
+
+    if sort == 'newest':
+        books_qs = books_qs.order_by('-created_at', 'title')
+    elif sort == 'alpha_asc':
+        books_qs = books_qs.order_by('title')
+    elif sort == 'alpha_desc':
+        books_qs = books_qs.order_by('-title')
+    elif sort == 'price_low':
+        books_qs = books_qs.order_by('price', 'title')
+    elif sort == 'price_high':
+        books_qs = books_qs.order_by('-price', 'title')
+    else:
+        books_qs = books_qs.order_by('-is_bestseller', '-is_trending', '-created_at', 'title')
+
+    books_qs = books_qs.distinct()
     results_count = books_qs.count() if query else 0
 
-    if query:
+    if query and request.headers.get("x-requested-with") != "XMLHttpRequest":
         ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
         if not ip:
             ip = request.META.get("REMOTE_ADDR")
@@ -526,8 +560,9 @@ def search(request):
             ip_address=ip or None,
         )
 
-    books = books_qs.distinct()
-    books_count = books.count()
+    paginator = Paginator(books_qs, 24)
+    books_count = results_count if query else paginator.count
+    books = paginator.get_page(request.GET.get('page'))
 
     wishlist_ids = []
     if request.user.is_authenticated:
@@ -535,15 +570,20 @@ def search(request):
             user=request.user
         ).values_list('book_id', flat=True)
 
-    has_filters = bool(subject_slug or min_price or max_price or rating)
+    has_filters = bool(category_slug or author or subject_slug or min_price or max_price or rating or in_stock or sort)
     return render(request, 'store/search_results.html', {
         'books': books,
+        'books_count': books_count,
         'query': query,
         'category_slug': category_slug,
+        'author': author,
         'subject_slug': subject_slug,
         'min_price': min_price,
         'max_price': max_price,
         'rating': rating,
+        'in_stock': in_stock,
+        'sort': sort,
+        'categories': Category.objects.order_by('name'),
         'subjects': Subject.objects.filter(is_active=True).order_by('name'),
         'wishlist_ids': wishlist_ids,
         'has_filters': has_filters,
@@ -2138,7 +2178,7 @@ def live_search(request):
         Book.objects
         .only("id", "title", "author", "main_cover")
         .filter(
-            Q(title__icontains=q) | Q(author__icontains=q),
+            Q(title__icontains=q) | Q(author__icontains=q) | Q(subjects__name__icontains=q),
             is_active=True,
         )
         .annotate(
