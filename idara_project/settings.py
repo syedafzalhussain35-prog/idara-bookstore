@@ -6,9 +6,13 @@ from pathlib import Path
 from decimal import Decimal
 import os
 import hashlib
+import mimetypes
 import warnings
 import dj_database_url
 import cloudinary
+
+# Linux does not consistently register the Web App Manifest media type.
+mimetypes.add_type("application/manifest+json", ".webmanifest", strict=True)
 
 # ==================================================
 # BASE DIRECTORY
