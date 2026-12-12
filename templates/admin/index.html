@@ -6,20 +6,20 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
     :root {
-        --sc-bg: #f3f5fb;
+        --sc-bg: #f7f5f3;
         --sc-card: #ffffff;
-        --sc-border: #dde4f0;
-        --sc-text: #122033;
-        --sc-muted: #5f6f86;
-        --sc-primary: #0f7a86;
-        --sc-secondary: #2f5de0;
-        --sc-success: #16a34a;
-        --sc-warning: #f59e0b;
-        --sc-danger: #e11d48;
+        --sc-border: #eadde1;
+        --sc-text: #2c1d27;
+        --sc-muted: #796a73;
+        --sc-primary: #a8124d;
+        --sc-secondary: #d28a4f;
+        --sc-success: #27734f;
+        --sc-warning: #b77716;
+        --sc-danger: #bd1859;
     }
 
     body {
-        background: radial-gradient(circle at 10% 0%, #eff6ff 0%, #f6f7fb 45%, #f8f9fc 100%);
+        background: radial-gradient(circle at 10% 0%, #fff5e8 0%, #f8f5f5 45%, #f7f5f3 100%);
         color: var(--sc-text);
     }
 
@@ -29,7 +29,7 @@
     }
 
     .sc-hero {
-        background: linear-gradient(105deg, rgba(15, 122, 134, 0.96), rgba(47, 93, 224, 0.95));
+        background: linear-gradient(110deg, #76103b, #a8124d 58%, #c32b66);
         color: #fff;
         border-radius: 20px;
         padding: 20px;
@@ -37,7 +37,7 @@
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         gap: 18px;
-        box-shadow: 0 18px 34px rgba(17, 27, 44, 0.2);
+        box-shadow: 0 18px 34px rgba(95, 14, 49, 0.19);
     }
 
     .sc-hero h2 {
@@ -60,8 +60,8 @@
     }
 
     .sc-chip {
-        background: rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 243, 230, 0.42);
         color: #fff;
         text-decoration: none;
         border-radius: 999px;
@@ -111,13 +111,13 @@
         text-decoration: none;
         color: #1c2c44;
         font-weight: 600;
-        background: linear-gradient(180deg, #ffffff, #f8fbff);
+        background: linear-gradient(180deg, #ffffff, #fff8f4);
         font-size: 13px;
     }
 
     .sc-action:hover {
-        border-color: #9eb7ea;
-        background: #eef4ff;
+        border-color: #e7b5c8;
+        background: #fff0f5;
     }
 
     .sc-kv {
@@ -482,8 +482,8 @@
                 datasets: [{
                     label: "Sales",
                     data: dailyData,
-                    borderColor: "#0f7a86",
-                    backgroundColor: "rgba(15, 122, 134, 0.13)",
+                    borderColor: "#a8124d",
+                    backgroundColor: "rgba(168, 18, 77, 0.12)",
                     tension: 0.35,
                     fill: true
                 }]
@@ -507,8 +507,8 @@
                 datasets: [{
                     label: "Sales",
                     data: monthlyData,
-                    backgroundColor: "rgba(47, 93, 224, 0.2)",
-                    borderColor: "#2f5de0",
+                    backgroundColor: "rgba(210, 138, 79, 0.22)",
+                    borderColor: "#d28a4f",
                     borderWidth: 1
                 }]
             },
