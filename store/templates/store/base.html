@@ -160,8 +160,8 @@
                 {% if wishlist_preview_items %}
                     {% for item in wishlist_preview_items %}
                     <a class="preview-item" href="{% url 'book_detail' item.book.id %}">
-                        {% if item.book.main_cover %}
-                            <img class="preview-thumb" src="{{ item.book.main_cover.url }}" alt="Cover of {{ item.book.title }}" loading="lazy" decoding="async">
+                        {% if item.book.main_cover or item.book.unanikart_cover_url %}
+                            <img class="preview-thumb" src="{% if item.book.main_cover %}{{ item.book.main_cover.url }}{% else %}{{ item.book.unanikart_cover_url }}{% endif %}" alt="Cover of {{ item.book.title }}" loading="lazy" decoding="async">
                         {% else %}
                             <div class="preview-thumb"></div>
                         {% endif %}
@@ -202,8 +202,8 @@
                 {% if cart_preview_items %}
                     {% for item in cart_preview_items %}
                     <a class="preview-item" href="{% url 'book_detail' item.book.id %}">
-                        {% if item.book.main_cover %}
-                            <img class="preview-thumb" src="{{ item.book.main_cover.url }}" alt="Cover of {{ item.book.title }}" loading="lazy" decoding="async">
+                        {% if item.book.main_cover or item.book.unanikart_cover_url %}
+                            <img class="preview-thumb" src="{% if item.book.main_cover %}{{ item.book.main_cover.url }}{% else %}{{ item.book.unanikart_cover_url }}{% endif %}" alt="Cover of {{ item.book.title }}" loading="lazy" decoding="async">
                         {% else %}
                             <div class="preview-thumb"></div>
                         {% endif %}

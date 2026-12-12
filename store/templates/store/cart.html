@@ -30,8 +30,8 @@
                                 <tr>
                                     <td class="p-3" data-label="Product">
                                         <div class="d-flex align-items-center">
-                                            {% if item.book.main_cover %}
-                                                <img src="{{ item.book.main_cover.url }}" alt="Cover of {{ item.book.title }}" class="rounded me-3" loading="lazy" decoding="async" style="width: 50px; height: 60px; object-fit: contain; background: #f8f9fa;">
+                                            {% if item.book.main_cover or item.book.unanikart_cover_url %}
+                                                <img src="{% if item.book.main_cover %}{{ item.book.main_cover.url }}{% else %}{{ item.book.unanikart_cover_url }}{% endif %}" alt="Cover of {{ item.book.title }}" class="rounded me-3" loading="lazy" decoding="async" style="width: 50px; height: 60px; object-fit: contain; background: #f8f9fa;">
                                             {% else %}
                                                 <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 60px;">
                                                     <i class="fas fa-book text-muted"></i>
