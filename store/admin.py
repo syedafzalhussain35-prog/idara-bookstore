@@ -618,7 +618,7 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
         if cover_url:
             cover = format_html('<img class="book-admin-cover" src="{}" alt="" loading="lazy">', cover_url)
         else:
-            cover = format_html('<span class="book-admin-cover book-admin-cover-empty" aria-hidden="true">&#128218;</span>')
+            cover = format_html('<span class="book-admin-cover book-admin-cover-empty" aria-hidden="true">{}</span>', "📚")
         return format_html(
             '<span class="book-admin-identity">{}<span class="book-admin-copy"><strong>{}</strong><small>{}</small><span class="book-admin-isbn">{}</span></span></span>',
             cover,
