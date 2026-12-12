@@ -38,6 +38,14 @@
 
 {% block extrahead %}
 {{ block.super }}
+<meta name="theme-color" content="#b6195c">
+<link rel="icon" type="image/png" sizes="192x192" href="{% static 'admin/icons/idara-admin-192.png' %}">
+<link rel="apple-touch-icon" href="{% static 'admin/icons/idara-admin-192.png' %}">
+<link rel="manifest" href="{% static 'admin/admin.webmanifest' %}">
 <link rel="stylesheet" href="{% static 'admin/custom.css' %}?v=20261212-books-workspace-2">
 <script src="{% static 'admin/custom.js' %}?v=20261212-books-workspace-2" defer></script>
+{% if perms.store.view_order %}
+<link rel="stylesheet" href="{% static 'admin/order-alerts.css' %}?v=20261212-live-order-alerts-1">
+<script src="{% static 'admin/order-alerts.js' %}?v=20261212-live-order-alerts-1" data-idara-order-alerts data-poll-url="{% url 'idara_admin:order-alerts-poll' %}" data-user-id="{{ user.pk }}" defer></script>
+{% endif %}
 {% endblock %}

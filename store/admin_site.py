@@ -2,10 +2,13 @@ import json
 from datetime import timedelta
 
 from django.contrib.admin import AdminSite
+from django.http import HttpResponseNotAllowed, JsonResponse
 from django.db.models import Sum
 from django.db.models.functions import TruncDay, TruncMonth
 from django.utils import timezone
 from django.conf import settings
+from django.urls import path, reverse
+from django.views.decorators.cache import never_cache
 
 from .models import (
     Banner,
@@ -25,6 +28,55 @@ class IdaraAdminSite(AdminSite):
     site_header = "Idara Seller Center"
     site_title = "Idara Admin"
     index_title = "Dashboard"
+
+    def get_urls(self):
+        custom_urls = [
+            path(
+                "order-alerts/poll/",
+                self.admin_view(self.order_alerts_poll),
+                name="order-alerts-poll",
+            ),
+        ]
+        return custom_urls + super().get_urls()
+
+    @never_cache
+    def order_alerts_poll(self, request):
+        if request.method != "GET":
+            return HttpResponseNotAllowed(["GET"])
+
+        if not request.user.has_perm("store.view_order"):
+            return JsonResponse({"detail": "Order access is required."}, status=403)
+
+        after_id = request.GET.get("after_id")
+        if after_id is None:
+            latest_id = Order.objects.order_by("-pk").values_list("pk", flat=True).first() or 0
+            return JsonResponse({"orders": [], "cursor": latest_id})
+
+        try:
+            after_id = max(int(after_id), 0)
+        except (TypeError, ValueError):
+            return JsonResponse({"detail": "Invalid order cursor."}, status=400)
+
+        orders = list(Order.objects.filter(pk__gt=after_id).order_by("pk")[:10])
+        order_rows = [
+            {
+                "id": order.pk,
+                "customer": order.full_name,
+                "amount": str(order.total_cost),
+                "status": order.status,
+                "paid": order.is_paid,
+                "created_at": timezone.localtime(order.created_at).isoformat(),
+                "url": reverse(
+                    f"{self.name}:store_order_change",
+                    args=(order.pk,),
+                ) if request.user.has_perm("store.change_order") else reverse(
+                    f"{self.name}:store_order_changelist"
+                ),
+            }
+            for order in orders
+        ]
+        cursor = orders[-1].pk if orders else after_id
+        return JsonResponse({"orders": order_rows, "cursor": cursor})
 
     def index(self, request, extra_context=None):
         extra_context = extra_context or {}
