@@ -97,9 +97,9 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .idara-order-alert-stack {
-    top: 70px;
+    top: 168px;
     right: 10px;
     width: calc(100vw - 20px);
   }
