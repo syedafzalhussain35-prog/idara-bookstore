@@ -1,5 +1,6 @@
 {% extends "admin/base.html" %}
 {% load static %}
+{% load admin_navigation %}
 
 {% block title %}Idara Seller Center{% endblock %}
 
@@ -12,13 +13,14 @@
 
 {% block nav-global %}
 {% if available_apps %}
+{% admin_navigation available_apps as admin_nav_groups %}
 <nav class="idara-admin-nav" aria-label="Admin sections">
-  {% for app in available_apps %}
+  {% for group in admin_nav_groups %}
   <details class="idara-admin-menu">
-    <summary>{{ app.name }} <span class="idara-menu-chevron" aria-hidden="true">▾</span></summary>
+    <summary>{{ group.title }} <span class="idara-menu-chevron" aria-hidden="true">&#9662;</span></summary>
     <div class="idara-admin-menu-panel">
-      <a class="idara-admin-menu-all" href="{{ app.app_url }}">All {{ app.name }}</a>
-      {% for model in app.models %}
+      <div class="idara-admin-menu-heading">{{ group.title }}</div>
+      {% for model in group.models %}
       <div class="idara-admin-menu-item">
         {% if model.admin_url %}<a class="idara-admin-model-link" href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span class="idara-admin-model-link is-disabled">{{ model.name }}</span>{% endif %}
         {% if model.add_url %}<a class="idara-admin-add-link" href="{{ model.add_url }}" aria-label="Add {{ model.name }}" title="Add {{ model.name }}">+</a>{% endif %}
@@ -29,13 +31,13 @@
   {% endfor %}
 </nav>
 {% endif %}
-<a class="idara-storefront-link" href="/" target="_blank" rel="noopener">View storefront <span aria-hidden="true">↗</span></a>
+<a class="idara-storefront-link" href="/" target="_blank" rel="noopener">View storefront <span aria-hidden="true">&#8599;</span></a>
 {% endblock %}
 
 {% block nav-sidebar %}{% endblock %}
 
 {% block extrahead %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'admin/custom.css' %}?v=20261212-redesign">
-<script src="{% static 'admin/custom.js' %}?v=20261212-redesign" defer></script>
+<link rel="stylesheet" href="{% static 'admin/custom.css' %}?v=20261212-grouped-nav-2">
+<script src="{% static 'admin/custom.js' %}?v=20261212-grouped-nav-2" defer></script>
 {% endblock %}

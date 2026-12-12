@@ -638,17 +638,19 @@ select:focus, input:focus, textarea:focus { outline-color: #bd1859; }
   position: sticky;
   top: 0;
   z-index: 1100;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand nav user store";
   align-items: center;
-  gap: clamp(12px, 2vw, 28px);
-  min-height: 68px;
+  column-gap: clamp(12px, 1.6vw, 24px);
+  min-height: 76px;
+  height: auto;
   padding: 10px clamp(16px, 2vw, 28px);
 }
-#branding { flex: 0 0 auto; order: 1; }
+#branding { grid-area: brand; min-width: 145px; }
 #header #user-tools {
-  flex: 0 0 auto;
-  order: 3;
-  margin-left: auto;
+  grid-area: user;
+  margin-left: 0;
   padding: 0;
   text-align: right;
   font-size: 11px;
@@ -665,11 +667,12 @@ select:focus, input:focus, textarea:focus { outline-color: #bd1859; }
 }
 #header #user-tools button:hover { color: #fff; text-decoration: underline; }
 #header .idara-admin-nav {
+  grid-area: nav;
   display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 7px;
   min-width: 0;
-  order: 2;
 }
 .idara-admin-menu { position: relative; }
 .idara-admin-menu > summary {
@@ -711,16 +714,16 @@ select:focus, input:focus, textarea:focus { outline-color: #bd1859; }
   box-shadow: 0 18px 42px rgba(47, 14, 30, .2);
   scrollbar-color: #d9a5b8 #fff7f9;
 }
-.idara-admin-menu-all {
-  display: block;
-  margin-bottom: 6px;
-  padding: 10px 11px;
-  border-radius: 9px;
-  background: #fff4f7;
-  color: #9d1248 !important;
-  font-size: 12px;
-  font-weight: 800;
-  text-decoration: none !important;
+.idara-admin-menu-panel { display: none; }
+.idara-admin-menu[open] > .idara-admin-menu-panel { display: block; }
+.idara-admin-menu-heading {
+  padding: 8px 10px 9px;
+  border-bottom: 1px solid #f0e2e7;
+  color: #9d1248;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .1em;
+  text-transform: uppercase;
 }
 .idara-admin-menu-item {
   display: flex;
@@ -761,15 +764,22 @@ select:focus, input:focus, textarea:focus { outline-color: #bd1859; }
 .idara-admin-add-link:hover { background: #a8124d; border-color: #a8124d; color: #fff !important; }
 #main { display: block; min-width: 0; }
 #content-start { width: 100%; }
+.idara-storefront-link { grid-area: store; justify-self: end; margin: 8px 0 8px 8px; white-space: nowrap; }
 
 @media (max-width: 768px) {
-  #header { position: relative; flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; }
-  #header #user-tools { margin: 0 0 0 auto; }
-  #header .idara-admin-nav { order: 4; flex: 1 0 100%; overflow-x: auto; padding: 3px 0 1px; }
-  .idara-admin-menu-panel { position: fixed; top: 116px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 132px); }
+  #header {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand user" "nav nav" "store store";
+    gap: 9px 12px;
+    padding: 10px 14px;
+  }
+  #header #user-tools { margin: 0; }
+  #header .idara-admin-nav { justify-content: flex-start; overflow-x: auto; padding: 3px 0 1px; }
+  .idara-admin-menu-panel { position: fixed; top: 118px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 132px); }
   .idara-admin-menu > summary { min-height: 35px; padding: 0 11px; }
   #content { padding: 18px 12px; }
-  .idara-storefront-link { order: 5; margin: 4px 0 0 auto; }
+  .idara-storefront-link { justify-self: end; margin: 0; }
 }
 
 /* Dashboard table polish */
