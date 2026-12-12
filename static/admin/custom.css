@@ -962,13 +962,10 @@ body.app-store.model-book.change-list .paginator { padding:13px 15px; }
   #header .idara-admin-nav {
     width: 100%;
     justify-content: flex-start;
+    flex-wrap: wrap;
     gap: 7px;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: visible;
     padding: 3px 1px 5px;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
   }
 
   .idara-admin-menu { flex: 0 0 auto; }
@@ -979,14 +976,19 @@ body.app-store.model-book.change-list .paginator { padding:13px 15px; }
   }
 
   .idara-admin-menu-panel {
-    position: fixed;
-    top: 160px;
-    left: 10px;
-    right: 10px;
-    width: auto;
-    max-height: calc(100vh - 174px);
-    max-height: calc(100dvh - 174px);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: auto;
+    width: min(360px, calc(100vw - 20px));
+    max-height: min(62vh, 520px);
+    max-height: min(62dvh, 520px);
     overscroll-behavior: contain;
+  }
+
+  .idara-admin-menu:nth-last-child(-n + 2) > .idara-admin-menu-panel {
+    left: auto;
+    right: 0;
   }
 
   .idara-admin-menu-item { min-height: 46px; }
