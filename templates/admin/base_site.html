@@ -11,8 +11,28 @@
 {% endblock %}
 
 {% block nav-global %}
+{% if available_apps %}
+<nav class="idara-admin-nav" aria-label="Admin sections">
+  {% for app in available_apps %}
+  <details class="idara-admin-menu">
+    <summary>{{ app.name }} <span class="idara-menu-chevron" aria-hidden="true">▾</span></summary>
+    <div class="idara-admin-menu-panel">
+      <a class="idara-admin-menu-all" href="{{ app.app_url }}">All {{ app.name }}</a>
+      {% for model in app.models %}
+      <div class="idara-admin-menu-item">
+        {% if model.admin_url %}<a class="idara-admin-model-link" href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span class="idara-admin-model-link is-disabled">{{ model.name }}</span>{% endif %}
+        {% if model.add_url %}<a class="idara-admin-add-link" href="{{ model.add_url }}" aria-label="Add {{ model.name }}" title="Add {{ model.name }}">+</a>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </details>
+  {% endfor %}
+</nav>
+{% endif %}
 <a class="idara-storefront-link" href="/" target="_blank" rel="noopener">View storefront <span aria-hidden="true">↗</span></a>
 {% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
 
 {% block extrahead %}
 {{ block.super }}

@@ -75,5 +75,22 @@
   document.addEventListener('DOMContentLoaded', function () {
     enhanceSidebar();
     decorateStatusCells();
+    var adminMenus = Array.prototype.slice.call(document.querySelectorAll('.idara-admin-menu'));
+    adminMenus.forEach(function (menu) {
+      menu.addEventListener('toggle', function () {
+        if (!menu.open) return;
+        adminMenus.forEach(function (other) {
+          if (other !== menu) other.open = false;
+        });
+      });
+    });
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.idara-admin-menu')) {
+        adminMenus.forEach(function (menu) { menu.open = false; });
+      }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') adminMenus.forEach(function (menu) { menu.open = false; });
+    });
   });
 })();
