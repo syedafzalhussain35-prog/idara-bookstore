@@ -1,30 +1,35 @@
 {% extends "admin/change_list.html" %}
 
+{% block content_title %}
+    <div class="book-admin-page-heading">
+        <div>
+            <span class="book-admin-eyebrow">CATALOG MANAGEMENT</span>
+            <h1>Books</h1>
+            <p>Search, organize, price, and manage website stock for your book catalog.</p>
+        </div>
+        <div class="book-admin-result-note">{{ book_stats.total|default:0 }} books in catalog</div>
+    </div>
+    <div class="book-admin-stat-grid" aria-label="Catalog summary">
+        <div class="book-admin-stat"><span>Total books</span><strong>{{ book_stats.total|default:0 }}</strong><small>Catalog records</small></div>
+        <div class="book-admin-stat"><span>Active online</span><strong>{{ book_stats.active|default:0 }}</strong><small>Visible on storefront</small></div>
+        <div class="book-admin-stat"><span>Website in stock</span><strong>{{ book_stats.in_stock|default:0 }}</strong><small>Available for checkout</small></div>
+        <div class="book-admin-stat {% if low_stock_books %}is-warn{% endif %}"><span>Low stock</span><strong>{{ low_stock_books|default:0 }}</strong><small>5 or fewer copies</small></div>
+        <div class="book-admin-stat {% if book_stats.no_cover %}is-warn{% endif %}"><span>Missing cover</span><strong>{{ book_stats.no_cover|default:0 }}</strong><small>Needs an image</small></div>
+    </div>
+{% endblock %}
+
 {% block object-tools-items %}
+    <li><a href="/admin/store/book/add/" class="book-tool-primary">+ Add book</a></li>
+    <li><a href="{% url 'admin:store_book_sync_unanikart' %}" class="book-tool-sync">Sync catalog</a></li>
     <li>
-        <a href="{% url 'admin:store_book_export_books_xlsx' %}" class="addlink">
-            Export All XLSX
-        </a>
+        <details class="book-tool-menu">
+            <summary>Import &amp; export <span aria-hidden="true">&#9662;</span></summary>
+            <div class="book-tool-menu-panel">
+                <a href="{% url 'admin:store_book_import_books' %}">Import books</a>
+                <a href="{% url 'admin:store_book_import_images' %}">Import book images</a>
+                <a href="{% url 'admin:store_book_export_books_xlsx' %}">Export all as Excel</a>
+                <a href="{% url 'admin:store_book_export_books' %}">Export all as CSV</a>
+            </div>
+        </details>
     </li>
-    <li>
-        <a href="{% url 'admin:store_book_export_books' %}" class="addlink">
-            Export All CSV
-        </a>
-    </li>
-    <li>
-        <a href="{% url 'admin:store_book_import_books' %}" class="addlink">
-            Import Books
-        </a>
-    </li>
-    <li>
-        <a href="{% url 'admin:store_book_import_images' %}" class="addlink">
-            Import Images
-        </a>
-    </li>
-    <li>
-        <a href="{% url 'admin:store_book_sync_unanikart' %}" class="addlink">
-            Sync from UnaniKart
-        </a>
-    </li>
-    {{ block.super }}
 {% endblock %}

@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.urls import path, reverse
 from django.shortcuts import render, redirect
 from django.db import transaction
-from django.db.models import Sum, Case, When, Value, IntegerField, Count
+from django.db.models import Sum, Case, When, Value, IntegerField, Count, Q
 from django.db.models.functions import Trim
 from django.utils.text import slugify
 from django.core.management import call_command
@@ -527,21 +527,18 @@ class BundleAdmin(ProductivityAdminMixin, admin.ModelAdmin):
 
 @admin.register(Book)
 class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
+    list_per_page = 25
+    list_max_show_all = 100
     list_display = (
-        "system_id",
-        "title",
-        "author",
+        "admin_book_identity",
+        "category",
         "price",
         "mrp_price",
         "discount_display",
         "stock",
         "is_active",
-        "category",
-        "is_bestseller",
-        "is_trending",
-        "is_new_arrival",
-        "is_featured",
     )
+    list_display_links = ("admin_book_identity",)
 
     list_filter = (
         "category",
@@ -552,7 +549,7 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
         "is_new_arrival",
         "is_featured",
     )
-    search_fields = ("system_id", "isbn", "title", "author", "description")
+    search_fields = ("system_id", "unanikart_id", "isbn", "title", "author", "publisher", "edition", "description")
     list_select_related = ("category",)
     autocomplete_fields = ("category", "subjects")
 
@@ -561,10 +558,6 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
         "mrp_price",
         "stock",
         "is_active",
-        "is_bestseller",
-        "is_trending",
-        "is_new_arrival",
-        "is_featured",
     )
 
     readonly_fields = ("discount_display", "main_cover_preview", "unanikart_id")
@@ -597,6 +590,42 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
     )
 
     ordering = ("title",)
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        stats = Book.objects.aggregate(
+            total=Count("id"),
+            active=Count("id", filter=Q(is_active=True)),
+            in_stock=Count("id", filter=Q(stock__gt=0)),
+            no_cover=Count("id", filter=Q(main_cover="", unanikart_cover_url="") | Q(main_cover__isnull=True, unanikart_cover_url="")),
+        )
+        extra_context.update({
+            "title": "Book catalog",
+            "book_stats": stats,
+            "low_stock_books": Book.objects.filter(stock__lte=5).count(),
+        })
+        return super().changelist_view(request, extra_context=extra_context)
+
+    @admin.display(description="Book", ordering="title")
+    def admin_book_identity(self, obj):
+        cover_url = ""
+        if obj.main_cover:
+            try:
+                cover_url = obj.main_cover.url
+            except (ValueError, AttributeError):
+                cover_url = ""
+        cover_url = cover_url or obj.unanikart_cover_url
+        if cover_url:
+            cover = format_html('<img class="book-admin-cover" src="{}" alt="" loading="lazy">', cover_url)
+        else:
+            cover = format_html('<span class="book-admin-cover book-admin-cover-empty" aria-hidden="true">&#128218;</span>')
+        return format_html(
+            '<span class="book-admin-identity">{}<span class="book-admin-copy"><strong>{}</strong><small>{}</small><span class="book-admin-isbn">{}</span></span></span>',
+            cover,
+            obj.title,
+            obj.author or "Author not set",
+            f"ISBN {obj.isbn}" if obj.isbn else "ISBN not set",
+        )
 
     def main_cover_preview(self, obj):
         if obj and obj.main_cover:
