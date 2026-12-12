@@ -13,7 +13,8 @@
         <div class="book-admin-stat"><span>Total books</span><strong>{{ book_stats.total|default:0 }}</strong><small>Catalog records</small></div>
         <div class="book-admin-stat"><span>Active online</span><strong>{{ book_stats.active|default:0 }}</strong><small>Visible on storefront</small></div>
         <div class="book-admin-stat"><span>Website in stock</span><strong>{{ book_stats.in_stock|default:0 }}</strong><small>Available for checkout</small></div>
-        <div class="book-admin-stat {% if low_stock_books %}is-warn{% endif %}"><span>Low stock</span><strong>{{ low_stock_books|default:0 }}</strong><small>5 or fewer copies</small></div>
+        <div class="book-admin-stat {% if low_stock_books %}is-warn{% endif %}"><span>Low stock</span><strong>{{ low_stock_books|default:0 }}</strong><small>1–5 website copies</small></div>
+        <div class="book-admin-stat {% if out_of_stock_books %}is-warn{% endif %}"><span>Out of stock</span><strong>{{ out_of_stock_books|default:0 }}</strong><small>Unavailable for checkout</small></div>
         <div class="book-admin-stat {% if book_stats.no_cover %}is-warn{% endif %}"><span>Missing cover</span><strong>{{ book_stats.no_cover|default:0 }}</strong><small>Needs an image</small></div>
     </div>
 {% endblock %}
@@ -22,14 +23,16 @@
     <li><a href="/admin/store/book/add/" class="book-tool-primary">+ Add book</a></li>
     <li><a href="{% url 'admin:store_book_sync_unanikart' %}" class="book-tool-sync">Sync catalog</a></li>
     <li>
-        <details class="book-tool-menu">
-            <summary>Import &amp; export <span aria-hidden="true">&#9662;</span></summary>
-            <div class="book-tool-menu-panel">
-                <a href="{% url 'admin:store_book_import_books' %}">Import books</a>
-                <a href="{% url 'admin:store_book_import_images' %}">Import book images</a>
-                <a href="{% url 'admin:store_book_export_books_xlsx' %}">Export all as Excel</a>
-                <a href="{% url 'admin:store_book_export_books' %}">Export all as CSV</a>
+        <div class="book-tool-menu">
+            <button class="book-tool-trigger" type="button" aria-haspopup="true" aria-expanded="false">
+                Import &amp; export <span aria-hidden="true">&#9662;</span>
+            </button>
+            <div class="book-tool-menu-panel" role="menu" hidden>
+                <a role="menuitem" href="{% url 'admin:store_book_import_books' %}">Import books</a>
+                <a role="menuitem" href="{% url 'admin:store_book_import_images' %}">Import book images</a>
+                <a role="menuitem" href="{% url 'admin:store_book_export_books_xlsx' %}">Export all as Excel</a>
+                <a role="menuitem" href="{% url 'admin:store_book_export_books' %}">Export all as CSV</a>
             </div>
-        </details>
+        </div>
     </li>
 {% endblock %}

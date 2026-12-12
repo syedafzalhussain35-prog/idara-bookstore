@@ -92,5 +92,49 @@
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') adminMenus.forEach(function (menu) { menu.open = false; });
     });
+
+    var bookToolMenus = Array.prototype.slice.call(document.querySelectorAll('.book-tool-menu'));
+    bookToolMenus.forEach(function (menu) {
+      var trigger = menu.querySelector('.book-tool-trigger');
+      var panel = menu.querySelector('.book-tool-menu-panel');
+      if (!trigger || !panel) return;
+      trigger.addEventListener('click', function () {
+        var willOpen = panel.hidden;
+        bookToolMenus.forEach(function (otherMenu) {
+          var otherTrigger = otherMenu.querySelector('.book-tool-trigger');
+          var otherPanel = otherMenu.querySelector('.book-tool-menu-panel');
+          if (!otherTrigger || !otherPanel) return;
+          otherPanel.hidden = true;
+          otherPanel.classList.remove('is-open');
+          otherTrigger.setAttribute('aria-expanded', 'false');
+        });
+        panel.hidden = !willOpen;
+        panel.classList.toggle('is-open', willOpen);
+        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+    document.addEventListener('click', function (event) {
+      if (event.target.closest('.book-tool-menu')) return;
+      bookToolMenus.forEach(function (menu) {
+        var trigger = menu.querySelector('.book-tool-trigger');
+        var panel = menu.querySelector('.book-tool-menu-panel');
+        if (!trigger || !panel) return;
+        panel.hidden = true;
+        panel.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+      });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      bookToolMenus.forEach(function (menu) {
+        var trigger = menu.querySelector('.book-tool-trigger');
+        var panel = menu.querySelector('.book-tool-menu-panel');
+        if (!trigger || !panel) return;
+        panel.hidden = true;
+        panel.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus();
+      });
+    });
   });
 })();

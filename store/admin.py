@@ -525,6 +525,99 @@ class BundleAdmin(ProductivityAdminMixin, admin.ModelAdmin):
 # BOOK ADMIN
 # ======================
 
+class BookStockStatusFilter(admin.SimpleListFilter):
+    title = "website stock"
+    parameter_name = "website_stock"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("in_stock", "In stock"),
+            ("low_stock", "Low stock (1–5)"),
+            ("out_of_stock", "Out of stock"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "in_stock":
+            return queryset.filter(stock__gt=5)
+        if self.value() == "low_stock":
+            return queryset.filter(stock__gt=0, stock__lte=5)
+        if self.value() == "out_of_stock":
+            return queryset.filter(stock=0)
+        return queryset
+
+
+class BookCoverStatusFilter(admin.SimpleListFilter):
+    title = "cover image"
+    parameter_name = "cover_status"
+
+    def lookups(self, request, model_admin):
+        return (("has_cover", "Has a cover"), ("missing_cover", "Missing cover"))
+
+    def queryset(self, request, queryset):
+        has_cover = Q(main_cover__isnull=False) & ~Q(main_cover="")
+        has_source_cover = ~Q(unanikart_cover_url="") & Q(unanikart_cover_url__isnull=False)
+        if self.value() == "has_cover":
+            return queryset.filter(has_cover | has_source_cover)
+        if self.value() == "missing_cover":
+            return queryset.filter((Q(main_cover="") | Q(main_cover__isnull=True)) & (Q(unanikart_cover_url="") | Q(unanikart_cover_url__isnull=True)))
+        return queryset
+
+
+class BookCatalogSourceFilter(admin.SimpleListFilter):
+    title = "catalog source"
+    parameter_name = "catalog_source"
+
+    def lookups(self, request, model_admin):
+        return (("unanikart", "Synced from UnaniKart"), ("website", "Website-only book"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "unanikart":
+            return queryset.filter(unanikart_id__isnull=False).exclude(unanikart_id="")
+        if self.value() == "website":
+            return queryset.filter(Q(unanikart_id="") | Q(unanikart_id__isnull=True))
+        return queryset
+
+
+class BookPriceBandFilter(admin.SimpleListFilter):
+    title = "website price"
+    parameter_name = "price_band"
+
+    def lookups(self, request, model_admin):
+        return (("under_100", "Under ₹100"), ("100_499", "₹100–₹499"), ("500_999", "₹500–₹999"), ("1000_plus", "₹1,000 and above"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "under_100":
+            return queryset.filter(price__lt=100)
+        if self.value() == "100_499":
+            return queryset.filter(price__gte=100, price__lt=500)
+        if self.value() == "500_999":
+            return queryset.filter(price__gte=500, price__lt=1000)
+        if self.value() == "1000_plus":
+            return queryset.filter(price__gte=1000)
+        return queryset
+
+
+class BookDataQualityFilter(admin.SimpleListFilter):
+    title = "catalog completeness"
+    parameter_name = "catalog_quality"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("no_isbn", "Missing ISBN"),
+            ("no_category", "Missing category"),
+            ("no_author", "Missing author"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "no_isbn":
+            return queryset.filter(Q(isbn="") | Q(isbn__isnull=True))
+        if self.value() == "no_category":
+            return queryset.filter(category__isnull=True)
+        if self.value() == "no_author":
+            return queryset.filter(Q(author="") | Q(author__isnull=True))
+        return queryset
+
+
 @admin.register(Book)
 class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
     list_per_page = 25
@@ -541,15 +634,23 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
     list_display_links = ("admin_book_identity",)
 
     list_filter = (
-        "category",
+        ("category", admin.RelatedOnlyFieldListFilter),
         ("subjects", admin.RelatedOnlyFieldListFilter),
         "is_active",
+        BookStockStatusFilter,
+        BookCoverStatusFilter,
+        BookCatalogSourceFilter,
+        BookPriceBandFilter,
+        BookDataQualityFilter,
+        "ncims_syllabus_book",
+        "language",
         "is_bestseller",
         "is_trending",
         "is_new_arrival",
         "is_featured",
     )
     search_fields = ("system_id", "unanikart_id", "isbn", "title", "author", "publisher", "edition", "description")
+    search_help_text = "Search by book title, author, ISBN, publisher, or catalog source ID."
     list_select_related = ("category",)
     autocomplete_fields = ("category", "subjects")
 
@@ -602,7 +703,8 @@ class BookAdmin(ProductivityAdminMixin, admin.ModelAdmin):
         extra_context.update({
             "title": "Book catalog",
             "book_stats": stats,
-            "low_stock_books": Book.objects.filter(stock__lte=5).count(),
+            "low_stock_books": Book.objects.filter(stock__gt=0, stock__lte=5).count(),
+            "out_of_stock_books": Book.objects.filter(stock=0).count(),
         })
         return super().changelist_view(request, extra_context=extra_context)
 
