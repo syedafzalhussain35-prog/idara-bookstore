@@ -32,6 +32,11 @@ def _bool(value):
     return value is True or str(value).strip().lower() in {"true", "1", "yes"}
 
 
+def _sync_to_website(data):
+    value = data.get("SyncToWebsite", data.get("syncToWebsite", data.get("sync_to_website", True)))
+    return not (value is False or str(value).strip().lower() in {"false", "0", "no", "off"})
+
+
 def _cover_urls(value):
     if not value:
         return []
@@ -93,7 +98,7 @@ class Command(BaseCommand):
             self.stdout.write(f"Dry run: read {len(documents)} product documents from UnaniKart; no Django records were changed.")
             return
 
-        created = updated = 0
+        created = updated = excluded = 0
         active_category_ids, active_subject_ids = set(), set()
         with transaction.atomic():
             for document in documents:
@@ -144,6 +149,16 @@ class Command(BaseCommand):
                         subject.save(update_fields=["is_active", "unanikart_managed"])
                         subjects.append(subject)
 
+                if not _sync_to_website(data):
+                    existing_book = Book.objects.filter(unanikart_id=document.id).first()
+                    if existing_book is None and isbn:
+                        existing_book = Book.objects.filter(isbn=isbn).first()
+                    if existing_book and existing_book.is_active:
+                        existing_book.is_active = False
+                        existing_book.save(update_fields=["is_active"])
+                    excluded += 1
+                    continue
+
                 defaults = {
                     "title": title[:200], "author": author[:200], "category": category,
                     "isbn": isbn[:20], "dimension": dimension[:120], "quantity_unit": unit[:30],
@@ -174,4 +189,4 @@ class Command(BaseCommand):
             Subject.objects.exclude(pk__in=active_subject_ids).update(is_active=False)
         cache.delete("cp:nav_categories:v2")
 
-        self.stdout.write(self.style.SUCCESS(f"UnaniKart sync complete: {created} new, {updated} updated, {len(documents)} source products read."))
+        self.stdout.write(self.style.SUCCESS(f"UnaniKart sync complete: {created} new, {updated} updated, {excluded} excluded, {len(documents)} source products read."))
